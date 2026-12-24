@@ -172,6 +172,8 @@ const pages = new Map([
   ["/", "index.html"],
   ["/login", "login/index.html"],
   ["/login/", "login/index.html"],
+  ["/admin-zahtev", "admin-zahtev/index.html"],
+  ["/admin-zahtev/", "admin-zahtev/index.html"],
   ["/kako.da.koristim.aplikaciju", "kako.da.koristim.aplikaciju/index.html"],
   ["/kako.da.koristim.aplikaciju/", "kako.da.koristim.aplikaciju/index.html"],
   ["/kako.da.se.prijavim", "kako.da.se.prijavim/index.html"],
