@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eIDENTIFIKACIJA · Zahtev za administratora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100svh; padding: 24px 16px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background-color: #102a43;
+      background-image: url('https://lens.usercontent.google.com/banana?agsi=CmdnbG9iYWw6OjAwMDA1NWNmZWM3MDAyNmQ6MDAwMDAwZWI6MTpjMTA2MTdmNjEwNjA1NzAwOjAwMDA1NWNmZWM3MDAyNmQ6MDAwMDAzMWVjMTMwMzM2ODowMDA2NjM1ZTFmNzNiNTZmEAIYASIKaW1hZ2UvanBlZw==');
+      background-position: center; background-repeat: no-repeat; background-size: cover;
+      color: #212121; font-family: 'Roboto', sans-serif;
+    }
+    .card {
+      width: 100%; max-width: 420px; padding: 20px 24px 28px;
+      background: #fff; border-radius: 4px; text-align: center;
+      box-shadow: 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.14), 0 1px 3px 0 rgba(0,0,0,.12);
+    }
+    .header { display:flex; justify-content:flex-start; margin-bottom: 8px; }
+    .back { color:#616161; text-decoration:none; font-size:13px; font-weight:500; padding:6px 8px; margin-left:-8px; border-radius:4px; }
+    .back:hover { background:rgba(0,0,0,.05); color:#1976d2; }
+    h2 { margin: 0 0 10px; font-size:20px; font-weight:500; }
+    .intro { margin:0 0 22px; color:#616161; font-size:14px; line-height:1.5; }
+    .field { position:relative; margin-bottom:18px; text-align:left; }
+    .field input, .field textarea {
+      width:100%; border:1px solid #9e9e9e; border-radius:4px; background:#fff;
+      padding:15px 14px; font:16px Roboto,sans-serif; color:#212121; outline:none;
+    }
+    .field input { height:52px; }
+    .field textarea { min-height:88px; resize:vertical; }
+    .field input:focus, .field textarea:focus { border-color:#1976d2; box-shadow:0 0 0 1px #1976d2; }
+    .field label { display:block; margin:0 0 7px 2px; font-size:13px; color:#424242; font-weight:500; }
+    button {
+      width:100%; height:44px; margin-top:4px; border:0; border-radius:4px; cursor:pointer;
+      background:#1976d2; color:#fff; font:500 14px Roboto,sans-serif;
+      letter-spacing:1.1px; text-transform:uppercase;
+      box-shadow:0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
+    }
+    button:hover { background:#1565c0; }
+    button:disabled { opacity:.65; cursor:wait; }
+    .message { display:none; margin:0 0 14px; padding:10px 12px; border-radius:4px; font-size:13px; line-height:1.45; text-align:left; }
+    .message.error { display:block; color:#b71c1c; background:#ffebee; }
+    .message.success { display:block; color:#1b5e20; background:#e8f5e9; }
+    .note { margin:16px 0 0; color:#757575; font-size:12px; line-height:1.45; }
+    @media (max-width:420px) { .card { padding:18px 18px 24px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header"><a class="back" href="/login/">← Nazad na prijavu</a></div>
+    <h2>Zahtev za administratorski nalog</h2>
+    <p class="intro">Popunite podatke kako biste poslali zahtev. Nalog postaje aktivan tek nakon odobrenja glavnog administratora.</p>
+    <form id="request-form">
+      <div class="field">
+        <label for="firstName">Ime</label>
+        <input id="firstName" name="firstName" autocomplete="given-name" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="lastName">Prezime</label>
+        <input id="lastName" name="lastName" autocomplete="family-name" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="email">Adresa e-pošte</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label for="message">Obrazloženje (opciono)</label>
+        <textarea id="message" name="message" maxlength="500" placeholder="Ukratko navedite zašto vam je potreban administratorski pristup."></textarea>
+      </div>
+      <p id="form-message" class="message" role="status" aria-live="polite"></p>
+      <button id="submit-button" type="submit">Pošalji zahtev</button>
+    </form>
+    <p class="note">Prijava administratora koristiće mobilni autentikator nakon odobrenja i podešavanja naloga.</p>
+  </main>
+  <script>
+    const form = document.getElementById('request-form');
+    const message = document.getElementById('form-message');
+    const button = document.getElementById('submit-button');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.className = 'message';
+      message.textContent = '';
+      button.disabled = true;
+      button.textContent = 'Slanje...';
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      try {
+        const response = await fetch('/api/admin-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Zahtev trenutno nije moguće poslati.');
+        message.textContent = result.message || 'Zahtev je uspešno poslat.';
+        message.className = 'message success';
+        form.reset();
+      } catch (error) {
+        message.textContent = error.message || 'Došlo je do greške. Pokušajte ponovo.';
+        message.className = 'message error';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Pošalji zahtev';
+      }
+    });
+  </script>
+</body>
+</html>
