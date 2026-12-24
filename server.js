@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@tursodatabase/serverless/compat";
@@ -8,10 +9,17 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "10kb" }));
 
 let dbClient;
 let schemaInitialization;
+
+// Basic in-memory protection for the public administrator-request endpoint.
+// This is an additional abuse barrier, not a replacement for authentication.
+const requestAttempts = new Map();
+const REQUEST_WINDOW_MS = 15 * 60 * 1000;
+const REQUEST_LIMIT = 5;
 
 function getDatabaseClient() {
   const url = process.env.TURSO_DATABASE_URL;
@@ -52,6 +60,27 @@ async function initializeDatabase() {
   return schemaInitialization;
 }
 
+function cleanText(value, maxLength) {
+  return typeof value === "string" ? value.trim().replace(/\\s+/g, " ").slice(0, maxLength) : "";
+}
+
+function isValidEmail(email) {
+  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && email.length <= 254;
+}
+
+function isRateLimited(key) {
+  const now = Date.now();
+  const current = requestAttempts.get(key);
+
+  if (!current || now - current.startedAt >= REQUEST_WINDOW_MS) {
+    requestAttempts.set(key, { startedAt: now, count: 1 });
+    return false;
+  }
+
+  current.count += 1;
+  return current.count > REQUEST_LIMIT;
+}
+
 app.get("/api/health", async (_req, res) => {
   try {
     const db = getDatabaseClient();
@@ -65,6 +94,76 @@ app.get("/api/health", async (_req, res) => {
       ok: false,
       service: "eIDENTIFIKACIJA",
       database: missingConfig ? "not_configured" : "unavailable"
+    });
+  }
+});
+
+// Public endpoint: submit a request to become an administrator.
+// Approval and all privileged actions will require authenticated TOTP sessions.
+app.post("/api/admin-requests", async (req, res) => {
+  try {
+    await initializeDatabase();
+
+    const firstName = cleanText(req.body?.firstName, 80);
+    const lastName = cleanText(req.body?.lastName, 80);
+    const email = cleanText(req.body?.email, 254).toLowerCase();
+    const message = cleanText(req.body?.message, 500);
+    const ipKey = req.ip || "unknown";
+
+    if (isRateLimited(ipKey)) {
+      return res.status(429).json({
+        ok: false,
+        error: "Previše zahteva. Pokušajte ponovo kasnije."
+      });
+    }
+
+    if (firstName.length < 2 || lastName.length < 2 || !isValidEmail(email)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Unesite ispravno ime, prezime i adresu e-pošte."
+      });
+    }
+
+    const db = getDatabaseClient();
+    const existing = await db.execute({
+      sql: "SELECT id FROM admin_requests WHERE email = ? AND status = 'pending' LIMIT 1",
+      args: [email]
+    });
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        ok: false,
+        error: "Zahtev sa ovom adresom e-pošte već čeka odobrenje."
+      });
+    }
+
+    const id = randomUUID();
+    const now = Math.floor(Date.now() / 1000);
+
+    await db.execute({
+      sql: `INSERT INTO admin_requests
+        (id, first_name, last_name, email, message, status, created_at)
+        VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+      args: [id, firstName, lastName, email, message || null, now]
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: "Zahtev je uspešno poslat i čeka odobrenje.",
+      requestId: id
+    });
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("unique")) {
+      return res.status(409).json({
+        ok: false,
+        error: "Zahtev sa ovom adresom e-pošte već čeka odobrenje."
+      });
+    }
+
+    console.error("Administrator request failed:", error?.message);
+    return res.status(500).json({
+      ok: false,
+      error: "Zahtev trenutno nije moguće poslati."
     });
   }
 });
