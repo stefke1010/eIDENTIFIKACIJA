@@ -61,11 +61,11 @@ async function initializeDatabase() {
 }
 
 function cleanText(value, maxLength) {
-  return typeof value === "string" ? value.trim().replace(/\\s+/g, " ").slice(0, maxLength) : "";
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, maxLength) : "";
 }
 
 function isValidEmail(email) {
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && email.length <= 254;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 }
 
 function isRateLimited(key) {
