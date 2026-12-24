@@ -1,5 +1,7 @@
 import "dotenv/config";
 import express from "express";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { createClient } from "@tursodatabase/serverless/compat";
 
 const app = express();
@@ -9,6 +11,7 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "10kb" }));
 
 let dbClient;
+let schemaInitialization;
 
 function getDatabaseClient() {
   const url = process.env.TURSO_DATABASE_URL;
@@ -24,10 +27,36 @@ function getDatabaseClient() {
   return dbClient;
 }
 
+async function initializeDatabase() {
+  if (!schemaInitialization) {
+    schemaInitialization = (async () => {
+      const db = getDatabaseClient();
+      const schemaPath = fileURLToPath(new URL("./database/schema.sql", import.meta.url));
+      const schema = await readFile(schemaPath, "utf8");
+
+      // The schema contains standalone SQL statements without embedded semicolons.
+      const statements = schema
+        .split(";")
+        .map(statement => statement.trim())
+        .filter(Boolean);
+
+      for (const statement of statements) {
+        await db.execute(statement);
+      }
+    })().catch(error => {
+      schemaInitialization = undefined;
+      throw error;
+    });
+  }
+
+  return schemaInitialization;
+}
+
 app.get("/api/health", async (_req, res) => {
   try {
     const db = getDatabaseClient();
     await db.execute("SELECT 1");
+    await initializeDatabase();
     return res.status(200).json({ ok: true, service: "eIDENTIFIKACIJA", database: "connected" });
   } catch (error) {
     const missingConfig = error?.code === "TURSO_CONFIG_MISSING";
