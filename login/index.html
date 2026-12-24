@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eIDENTIFIKACIJA &middot; Prijava na sistem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #102a43;
+      background-image: url('https://lens.usercontent.google.com/banana?agsi=CmdnbG9iYWw6OjAwMDA1NWNmZWM3MDAyNmQ6MDAwMDAwZWI6MTpjMTA2MTdmNjEwNjA1NzAwOjAwMDA1NWNmZWM3MDAyNmQ6MDAwMDAzMWVjMTMwMzM2ODowMDA2NjM1ZTFmNzNiNTZmEAIYASIKaW1hZ2UvanBlZw==');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      color: #212121;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .login {
+      width: 100%;
+      max-width: 380px;
+      padding: 20px 24px 32px;
+      margin-bottom: 12px;
+      background-color: #ffffff;
+      border-radius: 4px;
+      text-align: center;
+      box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      margin-left: -8px;
+      color: #616161;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: #1976d2;
+    }
+
+    .login h2 {
+      margin: 0 0 24px;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: #212121;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .input-group input {
+      width: 100%;
+      height: 52px;
+      padding: 16px 14px;
+      background-color: #ffffff;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      color: #212121;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-group input:hover {
+      border-color: #424242;
+    }
+
+    .input-group input:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 1px #1976d2;
+    }
+
+    .input-group label {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0 4px;
+      background-color: #ffffff;
+      color: #616161;
+      font-size: 16px;
+      pointer-events: none;
+      transition: top 0.15s ease, transform 0.15s ease, font-size 0.15s ease, color 0.15s ease;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: 0;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 500;
+      color: #1976d2;
+    }
+
+    .input-group input:not(:focus):not(:placeholder-shown) + label {
+      color: #616161;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .otp-info {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.43;
+      color: #616161;
+      word-break: break-word;
+    }
+
+    .otp-info strong {
+      color: #212121;
+      font-weight: 500;
+    }
+
+    .otp-boxes {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .otp-boxes input {
+      width: 100%;
+      height: 52px;
+      padding: 0;
+      text-align: center;
+      font-family: 'Roboto', sans-serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: #212121;
+      background-color: #ffffff;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .otp-boxes input:hover {
+      border-color: #424242;
+    }
+
+    .otp-boxes input:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 1px #1976d2;
+    }
+
+    .status-msg {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #c62828;
+      text-align: left;
+    }
+
+    .login button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 44px;
+      margin-top: 4px;
+      border: none;
+      cursor: pointer;
+      background-color: #1976d2;
+      color: #ffffff;
+      text-transform: uppercase;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1.25px;
+      border-radius: 4px;
+      box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+      transition: background-color 0.15s ease;
+    }
+
+    .login button:hover {
+      background-color: #1565c0;
+    }
+
+    .login button:active {
+      background-color: #0d47a1;
+      box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14);
+    }
+
+    .login button.link-btn {
+      height: 36px;
+      margin-top: 10px;
+      background-color: transparent;
+      color: #1976d2;
+      box-shadow: none;
+      font-size: 13px;
+      letter-spacing: 1.1px;
+    }
+
+    .login button.link-btn:hover {
+      background-color: rgba(25, 118, 210, 0.08);
+    }
+
+    .login button.link-btn:active {
+      background-color: rgba(25, 118, 210, 0.16);
+      box-shadow: none;
+    }
+
+    body > a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 12px;
+      margin-top: 4px;
+      color: #ffffff;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1.1px;
+      border-radius: 4px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: background-color 0.15s ease;
+    }
+
+    body > a:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    body > a:active {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <form class="login" id="login-form" novalidate>
+    <div class="card-header">
+      <a href="/index.html" class="back-link">&larr; Nazad</a>
+    </div>
+    <h2>eIDENTIFIKACIJA</h2>
+
+    <div id="step-email">
+      <div class="input-group">
+        <input type="email" id="username" name="username" placeholder=" " autocomplete="email" required>
+        <label for="username">Korisničko ime (email)</label>
+      </div>
+      <p class="status-msg hidden" id="email-error"></p>
+      <button type="button" id="next-btn">Dalje</button>
+    </div>
+
+    <div id="step-otp" class="hidden">
+      <p class="otp-info">Kod od 6 cifara je spreman za <strong id="shown-email"></strong>. Prepiši ga iz aplikacije.</p>
+      <div class="otp-boxes" id="otp-boxes">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 1">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 2">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 3">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 4">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 5">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra 6">
+      </div>
+      <input type="hidden" id="one-time-password" name="otp">
+      <p class="status-msg hidden" id="otp-error"></p>
+      <button type="submit">Prijavi se</button>
+      <button type="button" class="link-btn" id="back-btn">Promeni email</button>
+    </div>
+  </form>
+
+  <a href="/kako.da.koristim.aplikaciju/">Kako da koristim aplikaciju</a>
+  <a href="/kako.da.se.prijavim/">Kako da se prijavim</a>
+  <a href="/kako.da.se.registrujem/">Kako da se registrujem</a>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const stepEmail = document.getElementById('step-email');
+    const stepOtp = document.getElementById('step-otp');
+    const usernameInput = document.getElementById('username');
+    const shownEmail = document.getElementById('shown-email');
+    const emailError = document.getElementById('email-error');
+    const otpError = document.getElementById('otp-error');
+    const nextBtn = document.getElementById('next-btn');
+    const backBtn = document.getElementById('back-btn');
+    const otpInputs = Array.from(document.querySelectorAll('#otp-boxes input'));
+    const hiddenOtp = document.getElementById('one-time-password');
+
+    function syncOtp() {
+      hiddenOtp.value = otpInputs.map((el) => el.value).join('');
+    }
+
+    nextBtn.addEventListener('click', () => {
+      const email = usernameInput.value.trim();
+      if (!email || !email.includes('@')) {
+        emailError.textContent = 'Unesi ispravnu email adresu.';
+        emailError.classList.remove('hidden');
+        usernameInput.focus();
+        return;
+      }
+      emailError.classList.add('hidden');
+      shownEmail.textContent = email;
+      stepEmail.classList.add('hidden');
+      stepOtp.classList.remove('hidden');
+      otpInputs[0].focus();
+    });
+
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+
+    backBtn.addEventListener('click', () => {
+      otpError.classList.add('hidden');
+      otpInputs.forEach((el) => { el.value = ''; });
+      syncOtp();
+      stepOtp.classList.add('hidden');
+      stepEmail.classList.remove('hidden');
+      usernameInput.focus();
+    });
+
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        syncOtp();
+        otpError.classList.add('hidden');
+        if (input.value && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && index > 0) {
+          otpInputs[index - 1].focus();
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        const digits = (e.clipboardData || window.clipboardData)
+          .getData('text')
+          .replace(/\D/g, '')
+          .slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        digits.split('').forEach((digit, i) => {
+          otpInputs[i].value = digit;
+        });
+        syncOtp();
+        const targetIndex = Math.min(digits.length, otpInputs.length - 1);
+        otpInputs[targetIndex].focus();
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      syncOtp();
+      if (hiddenOtp.value.length !== 6) {
+        e.preventDefault();
+        otpError.textContent = 'Unesi svih 6 cifara koda.';
+        otpError.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
