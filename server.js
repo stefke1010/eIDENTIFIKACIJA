@@ -1,6 +1,6 @@
 import "dotenv/config";
 import express from "express";
-import { createClient } from "@libsql/client";
+import { createClient } from "@tursodatabase/serverless/compat";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -71,7 +71,7 @@ const server = app.listen(PORT, "0.0.0.0", () => console.log(`eIDENTIFIKACIJA se
 
 async function shutdown() {
   server.close(async () => {
-    if (dbClient) await dbClient.close();
+    if (dbClient && typeof dbClient.close === "function") await dbClient.close();
     process.exit(0);
   });
 }
