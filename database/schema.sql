@@ -90,3 +90,58 @@ CREATE INDEX IF NOT EXISTS idx_oauth_codes_expires_at
 
 INSERT OR IGNORE INTO schema_migrations (version, applied_at)
 VALUES (1, unixepoch());
+
+
+-- Version 2: administrator requests and administration records.
+CREATE TABLE IF NOT EXISTS admin_requests (
+  id TEXT PRIMARY KEY,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  email TEXT NOT NULL COLLATE NOCASE,
+  message TEXT,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'approved', 'rejected', 'withdrawn')),
+  reviewed_by TEXT,
+  reviewed_at INTEGER,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_requests_status_created
+  ON admin_requests (status, created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_requests_one_pending_email
+  ON admin_requests (email COLLATE NOCASE)
+  WHERE status = 'pending';
+
+CREATE TABLE IF NOT EXISTS administrators (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL UNIQUE,
+  role TEXT NOT NULL CHECK (role IN ('main_admin', 'admin')),
+  totp_secret_ciphertext TEXT,
+  totp_enabled_at INTEGER,
+  status TEXT NOT NULL DEFAULT 'active'
+    CHECK (status IN ('pending_setup', 'active', 'disabled')),
+  created_by TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_administrators_role_status
+  ON administrators (role, status);
+
+CREATE TABLE IF NOT EXISTS admin_activity_logs (
+  id TEXT PRIMARY KEY,
+  administrator_id TEXT,
+  action TEXT NOT NULL,
+  target_type TEXT,
+  target_id TEXT,
+  details_json TEXT,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (administrator_id) REFERENCES administrators(id)
+);
+
+INSERT OR IGNORE INTO schema_migrations (version, applied_at)
+VALUES (2, unixepoch());
